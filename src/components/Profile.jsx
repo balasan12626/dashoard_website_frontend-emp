@@ -1,6 +1,7 @@
 ﻿import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { UserOutlined, LockOutlined, DashboardOutlined, LogoutOutlined } from "@ant-design/icons";
 
 function CheckIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '1em', height: '1em', verticalAlign: 'middle' }}><polyline points="20 6 9 17 4 12"/></svg>;
@@ -24,106 +25,71 @@ export default function Profile() {
     navigate("/login");
   };
 
+  const isActive = currentUser?.status === 'active';
+  const isAdmin = currentUser?.userType === 'admin';
+
   return (
-    <div style={{
-      display: "flex", minHeight: "100vh",
-      background: "linear-gradient(135deg, #050816 0%, #0B1020 100%)",
-      fontFamily: "'Outfit', sans-serif", padding: "40px"
-    }}>
-      <div style={{
-        width: "100%", maxWidth: 600, margin: "0 auto"
-      }}>
-        <div style={{
-          background: "rgba(255,255,255,0.03)", border: "1px solid var(--border-color)",
-          borderRadius: 16, padding: "32px", boxShadow: "0 10px 40px rgba(0,0,0,0.2)"
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 32 }}>
-            <div style={{
-              width: 56, height: 56, borderRadius: "50%",
-              background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+    <div className="emp-page">
+      <div style={{ width: "100%", maxWidth: 680, margin: "0 auto" }}>
+        <div className="emp-page-header">
+          <div>
+            <h1 className="emp-page-title"><span className="emp-title-icon"><UserOutlined /></span>Profile</h1>
+            <p className="emp-page-sub">Your account details and security settings</p>
+          </div>
+        </div>
+
+        <div className="emp-card" style={{ padding: 28 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 28, minWidth: 0 }}>
+            <div aria-hidden="true" style={{
+              width: 56, height: 56, borderRadius: "50%", flexShrink: 0,
+              background: "var(--color-primary)",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 24, fontWeight: 800, color: "#fff"
+              fontFamily: "var(--font-heading)", fontSize: 24, fontWeight: 800, color: "#fff"
             }}>
               {(profile?.name || "U").charAt(0).toUpperCase()}
             </div>
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--text-primary)", margin: 0 }}>{profile?.name || "User"}</h1>
-              <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "4px 0 0" }}>{profile?.email || ""}</p>
+            <div style={{ minWidth: 0 }}>
+              <h2 style={{ fontSize: 22, fontWeight: 800, margin: 0 }} className="emp-break">{profile?.name || "User"}</h2>
+              <p style={{ fontSize: 14, color: "var(--text-secondary)", margin: "4px 0 0" }} className="emp-break">{profile?.email || ""}</p>
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "140px 1fr", gap: 8, fontSize: 14 }}>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>User ID</span>
-              <span style={{ color: "var(--text-muted)", fontFamily: "monospace", fontSize: 12 }}>{currentUser?.id}</span>
-              {userCode && (
-                <>
-                  <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Code</span>
-                  <span style={{ color: "var(--text-muted)", fontFamily: "monospace", fontSize: 12 }}>{userCode}</span>
-                </>
-              )}
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Email</span>
-              <span style={{ color: "var(--text-muted)" }}>{currentUser?.email || profile?.email || "-"}</span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Name</span>
-              <span style={{ color: "var(--text-muted)" }}>{currentUser?.name || profile?.name || "-"}</span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Phone</span>
-              <span style={{ color: "var(--text-muted)" }}>{currentUser?.phone || "-"}</span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Account Type</span>
-              <span>
-                <span style={{
-                  padding: "3px 8px", borderRadius: 6, fontSize: 12, fontWeight: 700,
-                  background: currentUser?.userType === 'admin' ? "rgba(99,102,241,0.15)" : "rgba(255,255,255,0.05)",
-                  color: currentUser?.userType === 'admin' ? "#818cf8" : "var(--text-muted)",
-                  border: currentUser?.userType === 'admin' ? "1px solid rgba(99,102,241,0.3)" : "1px solid var(--border-color)"
-                }}>
-                  {(currentUser?.userType || "employee").toUpperCase()}
-                </span>
-              </span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Status</span>
-              <span>
-                <span style={{
-                  padding: "3px 8px", borderRadius: 6, fontSize: 12, fontWeight: 700,
-                  background: currentUser?.status === 'active' ? "rgba(16,185,129,0.12)" : "rgba(245,158,11,0.12)",
-                  color: currentUser?.status === 'active' ? "#34d399" : "#fbbf24"
-                }}>
-                  {(currentUser?.status || "pending").toUpperCase()}
-                </span>
-              </span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>Email Verified</span>
-              <span style={{ color: currentUser?.is_email_verified ? "#34d399" : "#fca5a5" }}>
-                {currentUser?.is_email_verified ? <><CheckIcon /> Yes</> : <><XIcon /> No</>}
-              </span>
-              <span style={{ color: "var(--text-secondary)", fontWeight: 600 }}>MPIN</span>
-              <span style={{ color: hasMpin ? "#34d399" : "#fca5a5" }}>
-                {hasMpin ? <><CheckIcon /> Active</> : <><XIcon /> Not Set</>}
-              </span>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 12, marginTop: 32, flexWrap: "wrap" }}>
-            <Link to="/change-password" style={{
-              padding: "10px 20px", borderRadius: 8,
-              background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
-              border: "none", color: "#fff", fontWeight: 700, fontSize: 13,
-              textDecoration: "none", boxShadow: "0 8px 24px rgba(99,102,241,0.3)"
-            }}>Change Password</Link>
-            {!hasMpin && (
-              <Link to="/create-mpin" style={{
-                padding: "10px 20px", borderRadius: 8,
-                background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)",
-                color: "#6ee7b7", fontWeight: 700, fontSize: 13, textDecoration: "none",
-              }}>Set MPIN</Link>
+          <dl className="emp-dl">
+            <dt>User ID</dt>
+            <dd className="emp-mono">{currentUser?.id}</dd>
+            {userCode && (
+              <>
+                <dt>Code</dt>
+                <dd className="emp-mono">{userCode}</dd>
+              </>
             )}
-            <Link to="/tickets" style={{
-              padding: "10px 20px", borderRadius: 8,
-              background: "var(--border-color)", border: "1px solid rgba(255,255,255,0.15)",
-              color: "var(--text-muted)", fontWeight: 600, fontSize: 13, textDecoration: "none"
-            }}>Dashboard</Link>
-            <button onClick={handleLogout} style={{
-              padding: "10px 20px", borderRadius: 8,
-              background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)",
-              color: "#fca5a5", fontWeight: 700, fontSize: 13, cursor: "pointer"
-            }}>Sign Out</button>
+            <dt>Email</dt>
+            <dd>{currentUser?.email || profile?.email || "-"}</dd>
+            <dt>Name</dt>
+            <dd>{currentUser?.name || profile?.name || "-"}</dd>
+            <dt>Phone</dt>
+            <dd>{currentUser?.phone || "-"}</dd>
+            <dt>Account type</dt>
+            <dd><span className={`emp-badge ${isAdmin ? 'tone-info' : 'tone-neutral'}`}>{(currentUser?.userType || "employee").toUpperCase()}</span></dd>
+            <dt>Status</dt>
+            <dd><span className={`emp-badge ${isActive ? 'tone-success' : 'tone-warning'}`}>{(currentUser?.status || "pending").toUpperCase()}</span></dd>
+            <dt>Email verified</dt>
+            <dd style={{ color: currentUser?.is_email_verified ? "var(--tone-success)" : "var(--tone-danger)", fontWeight: 600 }}>
+              {currentUser?.is_email_verified ? <><CheckIcon /> Yes</> : <><XIcon /> No</>}
+            </dd>
+            <dt>MPIN</dt>
+            <dd style={{ color: hasMpin ? "var(--tone-success)" : "var(--tone-danger)", fontWeight: 600 }}>
+              {hasMpin ? <><CheckIcon /> Active</> : <><XIcon /> Not Set</>}
+            </dd>
+          </dl>
+
+          <div style={{ display: "flex", gap: 12, marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--border-subtle)", flexWrap: "wrap" }}>
+            <Link to="/change-password" className="emp-btn emp-btn-primary"><LockOutlined /> Change Password</Link>
+            {!hasMpin && (
+              <Link to="/create-mpin" className="emp-btn emp-btn-secondary">Set MPIN</Link>
+            )}
+            <Link to="/my-dashboard" className="emp-btn emp-btn-secondary"><DashboardOutlined /> Dashboard</Link>
+            <button onClick={handleLogout} className="emp-btn emp-btn-danger"><LogoutOutlined /> Sign Out</button>
           </div>
         </div>
       </div>

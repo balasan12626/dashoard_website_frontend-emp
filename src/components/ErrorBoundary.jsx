@@ -40,7 +40,7 @@ class ErrorBoundary extends React.Component {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #050816 0%, #0B1020 100%)",
+          background: "var(--bg-page)",
           fontFamily: "'Outfit', sans-serif",
           padding: 24,
           boxSizing: "border-box"
@@ -50,10 +50,10 @@ class ErrorBoundary extends React.Component {
             width: "100%",
             textAlign: "center",
             padding: "48px 32px",
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(99,102,241,0.2)",
+            background: "var(--bg-card)",
+            border: "1px solid var(--border-color)",
             borderRadius: 16,
-            boxShadow: "0 24px 48px rgba(0,0,0,0.4)"
+            boxShadow: "var(--card-shadow)"
           }}>
             <div style={{
               width: 64, height: 64, margin: "0 auto 24px",
@@ -67,17 +67,17 @@ class ErrorBoundary extends React.Component {
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <button onClick={this.handleReload} style={{
                 padding: "12px 28px", borderRadius: 10,
-                background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                background: "var(--color-primary)",
                 border: "none", color: "#ffffff", fontWeight: 700, fontSize: 14, cursor: "pointer",
                 boxShadow: "0 8px 24px rgba(99,102,241,0.3)", transition: "all 0.2s"
               }}>Reload Page</button>
               <button onClick={this.handleGoHome} style={{
-                padding: "12px 28px", borderRadius: 10, background: "var(--border-color)",
-                border: "1px solid rgba(255,255,255,0.15)", color: "var(--text-muted)", fontWeight: 600, fontSize: 14, cursor: "pointer"
+                padding: "12px 28px", borderRadius: 10, background: "var(--bg-card)",
+                border: "1px solid var(--border-field)", color: "var(--text-primary)", fontWeight: 600, fontSize: 14, cursor: "pointer"
               }}>Go to Login</button>
             </div>
             <div style={{ marginTop: 24, fontSize: 12, color: "var(--text-secondary)" }}>
-              <a href={`mailto:${APP_CONFIG.ADMIN_EMAIL}`} style={{ color: "#14b8a6", textDecoration: "none" }}><MailIcon /> Contact Support</a>
+              <a href={`mailto:${APP_CONFIG.ADMIN_EMAIL}`} style={{ color: "var(--text-link)", textDecoration: "none" }}><MailIcon /> Contact Support</a>
             </div>
           </div>
         </div>

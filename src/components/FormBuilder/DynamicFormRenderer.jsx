@@ -31,19 +31,19 @@ function DynamicField({ field, value, onChange, errors }) {
 
   const inputStyle = {
     padding: "10px 12px",
-    border: hasError ? "1px solid #ef4444" : "1px solid var(--border-color)",
+    border: hasError ? "1px solid var(--tone-danger)" : "1px solid var(--border-field)",
     borderRadius: "6px",
     fontSize: "14px",
     outline: "none",
     transition: "border-color 0.15s",
-    background: "var(--bg-card)",
+    background: "var(--field-bg)",
     color: "var(--text-primary)",
     width: "100%",
     boxSizing: "border-box",
   };
 
   const errorStyle = {
-    color: "#ef4444",
+    color: "var(--tone-danger)",
     fontSize: "12px",
     marginTop: "2px",
   };
@@ -91,7 +91,7 @@ function DynamicField({ field, value, onChange, errors }) {
               type="checkbox"
               checked={!!value}
               onChange={e => onChange(field.key, e.target.checked)}
-              style={{ width: "18px", height: "18px", accentColor: "#6366f1" }}
+              style={{ width: "18px", height: "18px", accentColor: "var(--color-primary)" }}
             />
             <span style={labelStyle}>{field.checkboxLabel || field.label}</span>
           </label>
@@ -108,7 +108,7 @@ function DynamicField({ field, value, onChange, errors }) {
                   value={opt.value}
                   checked={String(value) === String(opt.value)}
                   onChange={e => onChange(field.key, e.target.value)}
-                  style={{ accentColor: "#6366f1" }}
+                  style={{ accentColor: "var(--color-primary)" }}
                 />
                 {opt.label}
               </label>
@@ -123,7 +123,7 @@ function DynamicField({ field, value, onChange, errors }) {
               type="checkbox"
               checked={!!value}
               onChange={e => onChange(field.key, e.target.checked)}
-              style={{ width: "18px", height: "18px", accentColor: "#6366f1" }}
+              style={{ width: "18px", height: "18px", accentColor: "var(--color-primary)" }}
             />
             <span style={labelStyle}>{field.label}</span>
           </label>
@@ -136,7 +136,7 @@ function DynamicField({ field, value, onChange, errors }) {
               position: "relative",
               width: "44px",
               height: "24px",
-              background: value ? "#6366f1" : "#d1d5db",
+              background: value ? "var(--color-primary)" : "var(--border-field)",
               borderRadius: "12px",
               transition: "background 0.2s",
             }}>
@@ -177,7 +177,7 @@ function DynamicField({ field, value, onChange, errors }) {
       case "percentage":
         return (
           <div style={{ position: "relative" }}>
-            {field.prefix && <span style={{ position: "absolute", left: "12px", top: "10px", color: "#6b7280", fontSize: "14px" }}>{field.prefix}</span>}
+            {field.prefix && <span style={{ position: "absolute", left: "12px", top: "10px", color: "var(--text-secondary)", fontSize: "14px" }}>{field.prefix}</span>}
             <input
               type="number"
               {...commonProps}
@@ -190,7 +190,7 @@ function DynamicField({ field, value, onChange, errors }) {
                 paddingRight: field.suffix ? "28px" : "12px",
               }}
             />
-            {field.suffix && <span style={{ position: "absolute", right: "12px", top: "10px", color: "#6b7280", fontSize: "14px" }}>{field.suffix}</span>}
+            {field.suffix && <span style={{ position: "absolute", right: "12px", top: "10px", color: "var(--text-secondary)", fontSize: "14px" }}>{field.suffix}</span>}
           </div>
         );
 
@@ -224,7 +224,7 @@ function DynamicField({ field, value, onChange, errors }) {
                   border: "none",
                   cursor: "pointer",
                   padding: "0 2px",
-                  color: n <= (value || 0) ? "#f59e0b" : "#d1d5db",
+                  color: n <= (value || 0) ? "#F59E0B" : "var(--border-field)",
                   transition: "color 0.15s",
                 }}
               >
@@ -301,7 +301,7 @@ function DynamicField({ field, value, onChange, errors }) {
                     const updated = (value || []).filter((_, i) => i !== idx);
                     onChange(field.key, updated);
                   }}
-                  style={{ marginTop: "8px", padding: "4px 12px", fontSize: "12px", color: "#ef4444", background: "none", border: "1px solid #ef4444", borderRadius: "4px", cursor: "pointer" }}
+                  style={{ marginTop: "8px", padding: "4px 12px", fontSize: "12px", color: "var(--tone-danger)", background: "none", border: "1px solid var(--tone-danger)", borderRadius: "4px", cursor: "pointer" }}
                 >
                   Remove
                 </button>
@@ -310,7 +310,7 @@ function DynamicField({ field, value, onChange, errors }) {
             <button
               type="button"
               onClick={() => onChange(field.key, [...(value || []), {}])}
-              style={{ padding: "6px 16px", fontSize: "13px", color: "#6366f1", background: "none", border: "1px solid #6366f1", borderRadius: "4px", cursor: "pointer" }}
+              style={{ padding: "6px 16px", fontSize: "13px", color: "var(--text-link)", background: "none", border: "1px solid var(--color-primary)", borderRadius: "4px", cursor: "pointer" }}
             >
               + Add Item
             </button>
@@ -368,6 +368,16 @@ function DynamicField({ field, value, onChange, errors }) {
     }
   };
 
+  if (field.type === "section_break") {
+    return (
+      <div style={{ ...wrapperStyle, gridColumn: "1 / -1" }}>
+        <div style={{ borderTop: "2px solid var(--border-subtle)", margin: "16px 0 8px" }} />
+        <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--text-primary)", margin: "8px 0 4px" }}>{field.label}</h3>
+        {field.description && <p style={{ fontSize: "13px", color: "var(--text-secondary)", margin: "0 0 4px" }}>{field.description}</p>}
+      </div>
+    );
+  }
+
   if (field.type === "checkbox") {
     return <div style={wrapperStyle}>{renderField()}</div>;
   }
@@ -376,7 +386,7 @@ function DynamicField({ field, value, onChange, errors }) {
     <div style={wrapperStyle}>
       <label htmlFor={inputId} style={labelStyle}>
         {field.label}
-        {field.required && <span style={{ color: "#ef4444" }}>*</span>}
+        {field.required && <span style={{ color: "var(--tone-danger)" }}>*</span>}
       </label>
       {field.description && <div style={descriptionStyle}>{field.description}</div>}
       {renderField()}
@@ -433,7 +443,7 @@ function SignaturePad({ field, value, onChange, inputId }) {
         id={inputId}
         width={400}
         height={120}
-        style={{ border: "1px solid var(--border-color)", borderRadius: "6px", width: "100%", height: "120px", cursor: "crosshair", touchAction: "none" }}
+        style={{ border: "1px solid var(--border-field)", borderRadius: "6px", width: "100%", height: "120px", cursor: "crosshair", touchAction: "none", background: "#FFFFFF" }}
         onMouseDown={startDrawing}
         onMouseMove={draw}
         onMouseUp={stopDrawing}
@@ -442,7 +452,7 @@ function SignaturePad({ field, value, onChange, inputId }) {
         onTouchMove={draw}
         onTouchEnd={stopDrawing}
       />
-      <button type="button" onClick={clear} style={{ marginTop: "6px", padding: "4px 12px", fontSize: "12px", color: "#6b7280", background: "none", border: "1px solid #d1d5db", borderRadius: "4px", cursor: "pointer" }}>Clear</button>
+      <button type="button" onClick={clear} style={{ marginTop: "6px", padding: "4px 12px", fontSize: "12px", color: "var(--text-secondary)", background: "none", border: "1px solid var(--border-field)", borderRadius: "4px", cursor: "pointer" }}>Clear</button>
     </div>
   );
 }
@@ -471,7 +481,7 @@ export default function DynamicFormRenderer({ fields, values, onChange, onSubmit
       <div style={containerStyle}>
         {fields.filter(f => f.type !== "hidden").map(field => {
           const w = WIDTH_MAP[field.width] || field.width || "100%";
-          const isFull = field.type === "nested_object" || field.type === "nested_array" || field.type === "address" || w === "100%";
+          const isFull = field.type === "nested_object" || field.type === "nested_array" || field.type === "address" || field.type === "section_break" || w === "100%";
           return (
             <div key={field.key} style={isFull ? { gridColumn: "1 / -1" } : {}}>
               <div style={{ width: w }}>
@@ -493,7 +503,7 @@ export default function DynamicFormRenderer({ fields, values, onChange, onSubmit
             type="submit"
             style={{
               padding: "10px 32px",
-              background: "#6366f1",
+              background: "var(--color-primary)",
               color: "#fff",
               border: "none",
               borderRadius: "6px",

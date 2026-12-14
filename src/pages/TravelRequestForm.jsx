@@ -1,11 +1,11 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { createTravelRequest } from "../services/travelRequestApi";
 import {
   Card, Form, Input, InputNumber, Select, Button, Space, Row, Col,
   Typography, Alert, Checkbox, Divider
 } from "antd";
-import { PlusOutlined, CloseOutlined, ArrowLeftOutlined, TeamOutlined, CheckCircleOutlined } from "@ant-design/icons";
+import { PlusOutlined, CloseOutlined, ArrowLeftOutlined, TeamOutlined, CheckCircleOutlined, SendOutlined, HomeOutlined, FileTextOutlined, CarryOutOutlined } from "@ant-design/icons";
 import { APP_CONFIG } from "../config";
 
 const { Title, Text } = Typography;
@@ -75,10 +75,14 @@ export default function TravelRequestForm() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-page)", color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif", padding: "30px 40px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 30, borderBottom: "1px solid var(--border-color)", paddingBottom: 20 }}>
-        <Title level={4} style={{ margin: 0, color: 'var(--text-primary)' }}>âœˆï¸ New Travel Request</Title>
-        <Link to="/travel-requests"><Button icon={<ArrowLeftOutlined />}>My Requests</Button></Link>
+    <div className="emp-page">
+      <div className="emp-page-inner">
+      <div className="emp-page-header">
+        <div>
+          <h1 className="emp-page-title"><span className="emp-title-icon"><CarryOutOutlined /></span>New Travel Request</h1>
+          <p className="emp-page-sub">Fill in the trip details. Your approver is notified when you submit.</p>
+        </div>
+        <Link to="/travel-requests" className="emp-btn emp-btn-secondary"><ArrowLeftOutlined /> My Requests</Link>
       </div>
       {success && <Alert message={success} type="success" showIcon closable style={{ marginBottom: 25 }} />}
       {error && <Alert message={error} type="error" showIcon closable style={{ marginBottom: 25 }} />}
@@ -87,27 +91,27 @@ export default function TravelRequestForm() {
         tripType: 'ONEWAY', travelClass: 'ECONOMY', flightAdult: 1, flightChild: 0, flightInfant: 0,
         rooms: [{ adult: 1, childCount: 0, infant: 0 }]
       }}>
-        <Row gutter={30}>
-          <Col span={12}>
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
+        <Row gutter={[24, 24]}>
+          <Col xs={24} lg={12}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
               <Card title={<span><TeamOutlined /> Travellers</span>}>
                 <Form.List name="travellers">
                   {(fields, { add, remove }) => (
                     <>
                       {fields.map(({ key, name, ...rest }, index) => (
                         <Row gutter={8} key={key} align="bottom" style={{ marginBottom: 8 }}>
-                          <Col span={10}>
+                          <Col xs={24} sm={10}>
                             <Form.Item {...rest} name={[name, 'name']} label={index === 0 ? 'Name' : ''} rules={[{ required: true }]}>
                               <Input placeholder="Name" />
                             </Form.Item>
                           </Col>
-                          <Col span={10}>
+                          <Col xs={24} sm={10}>
                             <Form.Item {...rest} name={[name, 'email']} label={index === 0 ? 'Email' : ''} rules={[{ required: true, type: 'email' }]}>
                               <Input placeholder="Email" />
                             </Form.Item>
                           </Col>
-                          <Col span={4}>
-                            <Form.Item {...rest} name={[name, 'isPrimaryPax']} initialValue={index === 0} valuePropName="checked" label={index === 0 ? 'Primary' : ''}>
+                          <Col xs={24} sm={4}>
+                            <Form.Item {...rest} name={[name, 'isPrimaryPax']} valuePropName="checked" label={index === 0 ? 'Primary' : ''}>
                               <Checkbox disabled={index === 0} />
                             </Form.Item>
                             {index > 0 && <Button type="text" danger icon={<CloseOutlined />} onClick={() => remove(name)} />}
@@ -119,30 +123,30 @@ export default function TravelRequestForm() {
                   )}
                 </Form.List>
               </Card>
-              <Card title={<Space><span>âœˆï¸ Flight Booking</span><Checkbox checked={includeFlight} onChange={e => setIncludeFlight(e.target.checked)}>Include Flight</Checkbox></Space>}>
+              <Card title={<Space wrap><span><SendOutlined /> Flight Booking</span><Checkbox checked={includeFlight} onChange={e => setIncludeFlight(e.target.checked)}>Include Flight</Checkbox></Space>}>
                 {includeFlight && (
                   <Row gutter={12}>
-                    <Col span={12}><Form.Item name="tripType" label="Trip Type"><Select><Select.Option value="ONEWAY">ONEWAY</Select.Option><Select.Option value="ROUND_TRIP">ROUND_TRIP</Select.Option><Select.Option value="MULTICITY">MULTICITY</Select.Option></Select></Form.Item></Col>
-                    <Col span={12}><Form.Item name="travelClass" label="Travel Class"><Select><Select.Option value="ECONOMY">ECONOMY</Select.Option><Select.Option value="PREMIUM_ECONOMY">PREMIUM_ECONOMY</Select.Option><Select.Option value="BUSINESS">BUSINESS</Select.Option></Select></Form.Item></Col>
-                    <Col span={8}><Form.Item name="flightAdult" label="Adults"><InputNumber min={1} style={{ width: '100%' }} /></Form.Item></Col>
-                    <Col span={8}><Form.Item name="flightChild" label="Children"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
-                    <Col span={8}><Form.Item name="flightInfant" label="Infants"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="fromAirport" label="From Airport Code"><Input placeholder="BLR" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="fromCity" label="From City"><Input placeholder="Bangalore" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="toAirport" label="To Airport Code"><Input placeholder="HYD" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="toCity" label="To City"><Input placeholder="Hyderabad" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="departureDate" label="Departure"><Input type="datetime-local" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="arrivalDate" label="Arrival"><Input type="datetime-local" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="tripType" label="Trip Type"><Select><Select.Option value="ONEWAY">ONEWAY</Select.Option><Select.Option value="ROUND_TRIP">ROUND_TRIP</Select.Option><Select.Option value="MULTICITY">MULTICITY</Select.Option></Select></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="travelClass" label="Travel Class"><Select><Select.Option value="ECONOMY">ECONOMY</Select.Option><Select.Option value="PREMIUM_ECONOMY">PREMIUM_ECONOMY</Select.Option><Select.Option value="BUSINESS">BUSINESS</Select.Option></Select></Form.Item></Col>
+                    <Col xs={24} sm={8}><Form.Item name="flightAdult" label="Adults"><InputNumber min={1} style={{ width: '100%' }} /></Form.Item></Col>
+                    <Col xs={24} sm={8}><Form.Item name="flightChild" label="Children"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
+                    <Col xs={24} sm={8}><Form.Item name="flightInfant" label="Infants"><InputNumber min={0} style={{ width: '100%' }} /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="fromAirport" label="From Airport Code"><Input placeholder="BLR" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="fromCity" label="From City"><Input placeholder="Bangalore" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="toAirport" label="To Airport Code"><Input placeholder="HYD" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="toCity" label="To City"><Input placeholder="Hyderabad" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="departureDate" label="Departure"><Input type="datetime-local" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="arrivalDate" label="Arrival"><Input type="datetime-local" /></Form.Item></Col>
                   </Row>
                 )}
               </Card>
-              <Card title={<Space><span>ðŸ¨ Hotel Booking</span><Checkbox checked={includeHotel} onChange={e => setIncludeHotel(e.target.checked)}>Include Hotel</Checkbox></Space>}>
+              <Card title={<Space wrap><span><HomeOutlined /> Hotel Booking</span><Checkbox checked={includeHotel} onChange={e => setIncludeHotel(e.target.checked)}>Include Hotel</Checkbox></Space>}>
                 {includeHotel && (
                   <Row gutter={12}>
-                    <Col span={12}><Form.Item name="hotelCityCode" label="City Code"><Input placeholder="CTBLR" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="hotelCityName" label="City Name"><Input placeholder="Bengaluru" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="checkin" label="Check-in"><Input type="datetime-local" /></Form.Item></Col>
-                    <Col span={12}><Form.Item name="checkout" label="Check-out"><Input type="datetime-local" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="hotelCityCode" label="City Code"><Input placeholder="CTBLR" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="hotelCityName" label="City Name"><Input placeholder="Bengaluru" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="checkin" label="Check-in"><Input type="datetime-local" /></Form.Item></Col>
+                    <Col xs={24} sm={12}><Form.Item name="checkout" label="Check-out"><Input type="datetime-local" /></Form.Item></Col>
                     <Col span={24}>
                       <Text strong style={{ display: 'block', marginBottom: 8 }}>Rooms</Text>
                       <Form.List name="rooms">
@@ -166,16 +170,16 @@ export default function TravelRequestForm() {
               </Card>
             </Space>
           </Col>
-          <Col span={12}>
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
-              <Card title="ðŸ“ Purpose & Remarks">
+          <Col xs={24} lg={12}>
+            <Space orientation="vertical" size="large" style={{ width: '100%' }}>
+              <Card title={<span><FileTextOutlined /> Purpose &amp; Remarks</span>}>
                 <Form.Item name="reason" label="Reason for Travel" rules={[{ required: true }]}>
                   <TextArea rows={3} placeholder="e.g., Sales visit, urgent meeting, offsite training" />
                 </Form.Item>
                 <Form.Item name="remarks" label="Additional Remarks">
                   <TextArea rows={3} placeholder="e.g., Need window seat, prefer morning flights, carrying extra luggage" />
                 </Form.Item>
-                <Text type="secondary" style={{ fontSize: 11 }}>Optional: Add any special instructions or notes for the admin</Text>
+                <Text type="secondary" style={{ fontSize: 12.5 }}>Optional: add any special instructions or notes for the admin.</Text>
               </Card>
               <Card title={<span><CheckCircleOutlined /> Approver Details</span>}>
                 <Form.Item name="approverName" label="Approver Name" rules={[{ required: true }]}>
@@ -186,13 +190,14 @@ export default function TravelRequestForm() {
                 </Form.Item>
               </Card>
               <Button type="primary" htmlType="submit" loading={saving} size="large" block
-                icon={<PlusOutlined />} style={{ height: 48, fontSize: 16 }}>
-                {saving ? "Submitting..." : "âœˆï¸ Submit Travel Request"}
+                icon={<SendOutlined />} style={{ height: 48, fontSize: 16, fontWeight: 600 }}>
+                {saving ? "Submitting..." : "Submit Travel Request"}
               </Button>
             </Space>
           </Col>
         </Row>
       </Form>
+      </div>
     </div>
   );
 }

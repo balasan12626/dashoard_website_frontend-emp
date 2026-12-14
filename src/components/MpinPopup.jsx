@@ -39,19 +39,26 @@ export default function MpinPopup({ onClose: externalOnClose }) {
     e.preventDefault();
     setError("");
 
-    if (mpin.length !== 6 || !/^\d{6}$/.test(mpin)) {
+    const cleanMpin = mpin.replace(/\D/g, '').slice(0, 6);
+    if (cleanMpin.length !== 6) {
       setError("Enter a valid 6-digit MPIN.");
       return;
     }
 
     setLoading(true);
     try {
-      await verifyMpinApi(mpin);
+      await verifyMpinApi(cleanMpin);
       setMpin("");
       setError("");
       setAttempts(0);
       onMpinVerified();
     } catch (err) {
+      const isWrongMpin = err?.status === 401 && (err?.message === 'Invalid MPIN' || err?.data?.message === 'Invalid MPIN');
+      if (!isWrongMpin) {
+        setError(err?.message || "Verification failed. Please try again.");
+        if (inputRef.current) inputRef.current.focus();
+        return;
+      }
       const newAttempts = attempts + 1;
       setAttempts(newAttempts);
       if (newAttempts >= MAX_ATTEMPTS) {
@@ -83,7 +90,7 @@ export default function MpinPopup({ onClose: externalOnClose }) {
 
   const cardStyle = {
     background: "var(--bg-card, #0f1322)", borderRadius: 20,
-    border: "1px solid rgba(255,255,255,0.1)",
+    border: "1px solid var(--border-color)",
     boxShadow: "0 30px 80px rgba(0,0,0,0.5)",
     padding: "36px 32px", width: "100%", maxWidth: 380,
     textAlign: "center",
@@ -94,7 +101,7 @@ export default function MpinPopup({ onClose: externalOnClose }) {
       <div onClick={e => e.stopPropagation()} style={cardStyle}>
         <div style={{
           width: 56, height: 56, margin: "0 auto 16px",
-          background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+          background: "var(--color-primary)",
           borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center",
           color: "#fff",
         }}><LockIcon /></div>
@@ -111,32 +118,36 @@ export default function MpinPopup({ onClose: externalOnClose }) {
             display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
             background: "rgba(239,68,68,0.12)",
             border: "1px solid rgba(239,68,68,0.25)",
-            color: "#fca5a5", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 16,
+            color: "var(--tone-danger)", padding: "10px 14px", borderRadius: 10, fontSize: 13, marginBottom: 16,
           }}>
             <AlertTriangleIcon /> {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <input ref={inputRef} type="password" value={mpin}
+          <input ref={inputRef} type="text" name="mpin_verify_code" value={mpin}
             onChange={e => setMpin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"
+            placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022"}
             maxLength={6} inputMode="numeric"
-            autoComplete="off"
+            autoComplete="one-time-code"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
             style={{
               width: "100%", padding: "14px", borderRadius: 12,
-              background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)",
+              background: "var(--field-bg)", border: "1px solid var(--border-field)",
               color: "var(--text-primary)", fontSize: 20,
               textAlign: "center", letterSpacing: 12,
               outline: "none", boxSizing: "border-box",
+              WebkitTextSecurity: "disc",
             }}
             onFocus={e => { e.target.style.borderColor = "rgba(99,102,241,0.6)"; e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.15)"; }}
-            onBlur={e => { e.target.style.borderColor = "rgba(255,255,255,0.12)"; e.target.style.boxShadow = "none"; }}
+            onBlur={e => { e.target.style.borderColor = "var(--border-field)"; e.target.style.boxShadow = "none"; }}
           />
           <button type="submit" disabled={loading}
             style={{
               width: "100%", padding: 12, marginTop: 16, borderRadius: 10, border: "none",
-              background: loading ? "rgba(99,102,241,0.5)" : "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+              background: loading ? "rgba(99,102,241,0.5)" : "var(--color-primary)",
               color: "#fff", fontWeight: 700, fontSize: 14,
               cursor: loading ? "not-allowed" : "pointer",
               transition: "all 0.2s",

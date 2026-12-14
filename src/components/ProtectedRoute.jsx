@@ -1,9 +1,9 @@
-﻿import React from "react";
+import React from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function ProtectedRoute({ children }) {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, hasMpin } = useAuth();
 
   if (loading) {
     return (
@@ -18,6 +18,11 @@ export default function ProtectedRoute({ children }) {
 
   if (!currentUser) {
     return <Navigate to="/login" replace />;
+  }
+
+  // MPIN is mandatory: a logged-in user without one must create it first.
+  if (!hasMpin) {
+    return <Navigate to="/create-mpin" replace />;
   }
 
   return children;

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import DynamicFormRenderer from "./FormBuilder/DynamicFormRenderer";
 import { getAccessToken } from "../services/authApi";
@@ -67,34 +67,34 @@ export default function FillAssignedForm() {
 
   if (submitted) {
     return (
-      <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, var(--bg-page) 0%, var(--bg-deeper) 100%)", color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ minHeight: "100vh", background: "var(--bg-page)", color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ textAlign: "center", padding: 40 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}><CheckCircleIcon /></div>
           <h2 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 8px" }}>Form Submitted!</h2>
           <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "0 0 24px" }}>Your response has been recorded successfully.</p>
-          <Link to="/my-forms" style={{ padding: "10px 24px", borderRadius: 8, background: "linear-gradient(135deg, #6366f1, #4f46e5)", color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>â† Back to My Forms</Link>
+          <Link to="/my-forms" style={{ padding: "10px 24px", borderRadius: 8, background: "var(--color-primary)", color: "#fff", fontWeight: 700, fontSize: 14, textDecoration: "none" }}>← Back to My Forms</Link>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, var(--bg-page) 0%, var(--bg-deeper) 100%)", color: "var(--text-primary)", fontFamily: "'Outfit', sans-serif", padding: "30px 40px" }}>
+    <div className="emp-page">
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <Link to="/my-forms" style={{ color: "#818cf8", fontSize: 14, textDecoration: "none", fontWeight: 600 }}>â† Back to My Forms</Link>
+        <Link to="/my-forms" className="emp-link" style={{ fontSize: 14 }}>← Back to My Forms</Link>
       </header>
 
       {statusMsg && (
-        <div style={{ background: statusMsg.startsWith("Error") ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", border: statusMsg.startsWith("Error") ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(16,185,129,0.3)", color: statusMsg.startsWith("Error") ? "#fca5a5" : "#6ee7b7", padding: 12, borderRadius: 10, fontSize: 14, marginBottom: 20 }}>
+        <div style={{ background: statusMsg.startsWith("Error") ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)", border: statusMsg.startsWith("Error") ? "1px solid rgba(239,68,68,0.3)" : "1px solid rgba(16,185,129,0.3)", color: statusMsg.startsWith("Error") ? "var(--tone-danger)" : "var(--tone-success)", padding: 12, borderRadius: 10, fontSize: 14, marginBottom: 20 }}>
           {statusMsg}
         </div>
       )}
 
-      <div style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 16, padding: 30, maxWidth: 800 }}>
+      <div className="emp-card" style={{ padding: 28, maxWidth: 800 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 6px" }}>{assignment.form_title}</h1>
         {assignment.form_description && <p style={{ color: "var(--text-secondary)", fontSize: 14, margin: "0 0 24px" }}>{assignment.form_description}</p>}
 
-        <div style={{ background: "#fff", borderRadius: 12, padding: 24 }}>
+        <div style={{ paddingTop: 20, borderTop: "1px solid var(--border-subtle)" }}>
           <DynamicFormRenderer
             fields={fields}
             values={values}

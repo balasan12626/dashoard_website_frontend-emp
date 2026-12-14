@@ -1,7 +1,9 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { APP_CONFIG } from "../config";
+import BrandMark from "./BrandMark";
+import { BRAND } from "../config/brand";
 
 function MailIcon() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>;
@@ -41,8 +43,8 @@ function calculatePasswordStrength(password) {
   Object.values(checks).forEach(check => { if (check) score++; });
   const strength = [
     { min: 0, label: "Weak", color: "#ef4444" },
-    { min: 1, label: "Fair", color: "#f59e0b" },
-    { min: 2, label: "Fair", color: "#f59e0b" },
+    { min: 1, label: "Fair", color: "var(--tone-warning)" },
+    { min: 2, label: "Fair", color: "var(--tone-warning)" },
     { min: 3, label: "Good", color: "#eab308" },
     { min: 4, label: "Strong", color: "#22c55e" },
     { min: 5, label: "Very Strong", color: "#10b981" }
@@ -76,7 +78,7 @@ export default function Register() {
   const passwordsMatch = password && confirmPassword && password === confirmPassword;
 
   useEffect(() => {
-    if (currentUser) navigate("/tickets");
+    if (currentUser) navigate("/my-dashboard");
   }, [currentUser, navigate]);
 
   const triggerShake = () => {
@@ -128,19 +130,19 @@ export default function Register() {
 
   const inputBase = {
     width: "100%", padding: "11px 13px", borderRadius: "8px",
-    background: "var(--border-color)", border: "1px solid transparent",
+    background: "var(--field-bg)", border: "1px solid var(--border-field)",
     color: "var(--text-primary)", fontSize: "13px", outline: "none",
     boxSizing: "border-box", transition: "all 200ms ease",
     fontFamily: "var(--font-body)", caretColor: "var(--color-primary)",
   };
   const inputFocus = (e) => {
-    e.target.style.background = "rgba(255,255,255,0.08)";
+    e.target.style.background = "var(--field-bg)";
     e.target.style.borderColor = "var(--color-primary)";
     e.target.style.boxShadow = "0 0 0 3px rgba(79,70,229,0.15)";
   };
   const inputBlur = (e) => {
-    e.target.style.background = "var(--border-color)";
-    e.target.style.borderColor = "transparent";
+    e.target.style.background = "var(--field-bg)";
+    e.target.style.borderColor = "var(--border-field)";
     e.target.style.boxShadow = "none";
   };
 
@@ -160,7 +162,7 @@ export default function Register() {
           </div>
           <h1 style={{ fontSize: "28px", fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--text-primary)", margin: "0 0 10px" }}>Account Created!</h1>
           <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginBottom: "24px", lineHeight: 1.6 }}>
-            Your account has been successfully created. A verification email has been sent to your inbox.
+            Your account has been created and is pending admin approval. You will be able to sign in once an administrator approves your request.
           </p>
           <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>Redirecting to login in 3 seconds...</div>
         </div>
@@ -187,13 +189,16 @@ export default function Register() {
         background: "var(--bg-card)",
         borderRadius: "20px",
         boxShadow: "0 20px 60px rgba(0,0,0,0.12)",
-        border: "1px solid rgba(255,255,255,0.08)",
+        border: "1px solid var(--border-color)",
         position: "relative", zIndex: 1,
         maxHeight: "90vh", overflowY: "auto",
       }}>
         <div style={{ textAlign: "center", marginBottom: "24px" }}>
+          <div style={{ display: "inline-flex", textAlign: "left", marginBottom: "20px" }}>
+            <BrandMark size="md" tagline="Employee Portal" />
+          </div>
           <h2 style={{ fontSize: "22px", fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--text-primary)", margin: 0 }}>Create Account</h2>
-          <p style={{ fontSize: "13px", color: "var(--text-secondary)", marginTop: "4px" }}>Join thousands of companies using Bluspring</p>
+          <p style={{ fontSize: "13px", color: "var(--text-secondary)", marginTop: "4px" }}>Join thousands of companies using {BRAND.name}</p>
         </div>
 
         {error && (
@@ -240,7 +245,7 @@ export default function Register() {
             <div style={{ position: "relative" }}>
               <input type={showPassword ? "text" : "password"} value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
                 style={{ ...inputBase, paddingRight: "36px" }}
                 onFocus={inputFocus} onBlur={inputBlur}
               />
@@ -288,7 +293,7 @@ export default function Register() {
             <div style={{ position: "relative" }}>
               <input type={showConfirm ? "text" : "password"} value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
                 style={{ ...inputBase, paddingRight: "36px", borderColor: confirmPassword ? (passwordsMatch ? "var(--color-tertiary)" : "var(--color-danger)") : "transparent" }}
                 onFocus={inputFocus} onBlur={inputBlur}
               />
@@ -335,14 +340,14 @@ export default function Register() {
 
         <div style={{ marginTop: "20px", textAlign: "center", fontSize: "13px", color: "var(--text-secondary)" }}>
           <p style={{ margin: "0 0 4px", lineHeight: 1.6 }}>Need help?<br/>Contact Administrator</p>
-          <a href={`mailto:${APP_CONFIG.ADMIN_EMAIL}`} style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <a href={`mailto:${APP_CONFIG.ADMIN_EMAIL}`} style={{ color: "var(--text-link)", textDecoration: "none", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "6px" }}>
             <MailIcon /> {APP_CONFIG.ADMIN_EMAIL}
           </a>
         </div>
 
         <div style={{ marginTop: "20px", textAlign: "center", fontSize: "13px", color: "var(--text-secondary)" }}>
           Already have an account?{" "}
-          <Link to="/login" style={{ color: "var(--color-primary)", textDecoration: "none", fontWeight: 700 }}>Login</Link>
+          <Link to="/login" style={{ color: "var(--text-link)", textDecoration: "none", fontWeight: 700 }}>Login</Link>
         </div>
       </div>
 

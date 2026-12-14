@@ -1,4 +1,4 @@
-﻿import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import AppLayout from './components/AppLayout.jsx';
@@ -20,6 +20,8 @@ const FillAssignedForm = lazy(() => import('./components/FillAssignedForm.jsx'))
 const TravelRequestList = lazy(() => import('./pages/TravelRequestList.jsx'));
 const TravelRequestForm = lazy(() => import('./pages/TravelRequestForm.jsx'));
 const CreateMpin = lazy(() => import('./components/CreateMpin.jsx'));
+const MyDashboard = lazy(() => import('./pages/MyDashboard/MyDashboard.jsx'));
+const MyTasks = lazy(() => import('./pages/MyTasks/MyTasks.jsx'));
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
 
           {/* Employee authenticated routes with sidebar */}
           <Route element={<AppLayout />}>
+            <Route path="/my-dashboard" element={<ProtectedRoute><MyDashboard /></ProtectedRoute>} />
+            <Route path="/my-tasks" element={<ProtectedRoute><MyTasks /></ProtectedRoute>} />
             <Route path="/tickets" element={<ProtectedRoute><TicketList /></ProtectedRoute>} />
             <Route path="/tickets/new" element={<ProtectedRoute><CreateTicket /></ProtectedRoute>} />
             <Route path="/tickets/:id" element={<ProtectedRoute><TicketDetail /></ProtectedRoute>} />
@@ -50,7 +54,7 @@ function App() {
           <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Catch-all Redirect */}
-          <Route path="*" element={<Navigate to="/tickets" replace />} />
+          <Route path="*" element={<Navigate to="/my-dashboard" replace />} />
         </Routes>
 
         {/* Global MPIN popup mounted outside Routes */}

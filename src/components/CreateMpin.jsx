@@ -34,7 +34,7 @@ export default function CreateMpin() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-  const { setHasMpin } = useAuth();
+  const { setHasMpin, mpinLastVerifiedAt, currentUser } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -60,10 +60,17 @@ export default function CreateMpin() {
     try {
       await createMpinApi(mpin);
       setMessage("MPIN created successfully!");
+      if (mpinLastVerifiedAt) {
+        const now = Date.now();
+        mpinLastVerifiedAt.current = now;
+        sessionStorage.setItem('mpinVerifiedAt', String(now));
+        if (currentUser?.id) localStorage.setItem(`mpinVerifiedAt:${currentUser.id}`, String(now));
+        setHasMpin(true);
+      }
       setHasMpin(true);
       const stored = JSON.parse(localStorage.getItem('authUser') || '{}');
       localStorage.setItem('authUser', JSON.stringify({ ...stored, hasMpin: true }));
-      setTimeout(() => navigate("/tickets"), 1500);
+      setTimeout(() => { navigate("/my-dashboard", { replace: true }); }, 1500);
     } catch (err) {
       setError(err.message || "Failed to create MPIN");
     } finally {
@@ -73,11 +80,11 @@ export default function CreateMpin() {
 
   const inputBase = {
     width: "100%", padding: "12px 14px", borderRadius: 10,
-    background: "var(--border-color)", border: "1px solid transparent",
+    background: "var(--field-bg)", border: "1px solid var(--border-field)",
     color: "var(--text-primary)", fontSize: 16, outline: "none",
     boxSizing: "border-box", transition: "all 0.2s",
     textAlign: "center", letterSpacing: "8px",
-    caretColor: "#6366f1",
+    caretColor: "var(--color-primary)",
   };
 
   return (
@@ -98,14 +105,14 @@ export default function CreateMpin() {
       }}>
         <div style={{
           background: "var(--bg-card)", borderRadius: 20,
-          border: "1px solid rgba(255,255,255,0.08)",
+          border: "1px solid var(--border-color)",
           boxShadow: "0 20px 60px rgba(0,0,0,0.12)",
           padding: "40px 32px",
         }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <div style={{
               width: 56, height: 56, margin: "0 auto 16px",
-              background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+              background: "var(--color-primary)",
               borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center",
               color: "#fff", boxShadow: "0 8px 24px rgba(99,102,241,0.3)",
             }}><LockIcon /></div>
@@ -121,7 +128,7 @@ export default function CreateMpin() {
             <div style={{
               display: "flex", alignItems: "flex-start", gap: 10,
               background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.3)",
-              color: "#fca5a5", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
+              color: "var(--tone-danger)", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
             }}>
               <div style={{ marginTop: 2, flexShrink: 0 }}><AlertTriangleIcon /></div>
               <span>{error}</span>
@@ -132,7 +139,7 @@ export default function CreateMpin() {
             <div style={{
               display: "flex", alignItems: "flex-start", gap: 10,
               background: "rgba(16,185,129,0.15)", border: "1px solid rgba(16,185,129,0.3)",
-              color: "#6ee7b7", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
+              color: "var(--tone-success)", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
             }}>
               <div style={{ marginTop: 2, flexShrink: 0 }}><CheckCircleIcon /></div>
               <span>{message}</span>
@@ -149,11 +156,11 @@ export default function CreateMpin() {
               <div style={{ position: "relative" }}>
                 <input type={showMpin ? "text" : "password"} value={mpin}
                   onChange={e => setMpin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"
+                  placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022"}
                   maxLength={6} inputMode="numeric"
                   style={inputBase}
-                  onFocus={e => { e.target.style.background = "rgba(255,255,255,0.12)"; e.target.style.borderColor = "rgba(99,102,241,0.6)"; e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.1)"; }}
-                  onBlur={e => { e.target.style.background = "var(--border-color)"; e.target.style.borderColor = "transparent"; e.target.style.boxShadow = "none"; }}
+                  onFocus={e => { e.target.style.background = "var(--field-bg)"; e.target.style.borderColor = "rgba(99,102,241,0.6)"; e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.1)"; }}
+                  onBlur={e => { e.target.style.background = "var(--field-bg)"; e.target.style.borderColor = "var(--border-field)"; e.target.style.boxShadow = "none"; }}
                   autoFocus
                 />
                 <button type="button" onClick={() => setShowMpin(!showMpin)}
@@ -167,18 +174,18 @@ export default function CreateMpin() {
               <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 6, letterSpacing: 0.5 }}>CONFIRM MPIN</label>
               <input type={showMpin ? "text" : "password"} value={confirmMpin}
                 onChange={e => setConfirmMpin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022"
+                placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022"}
                 maxLength={6} inputMode="numeric"
                 style={inputBase}
-                onFocus={e => { e.target.style.background = "rgba(255,255,255,0.12)"; e.target.style.borderColor = "rgba(99,102,241,0.6)"; e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.1)"; }}
-                onBlur={e => { e.target.style.background = "var(--border-color)"; e.target.style.borderColor = "transparent"; e.target.style.boxShadow = "none"; }}
+                onFocus={e => { e.target.style.background = "var(--field-bg)"; e.target.style.borderColor = "rgba(99,102,241,0.6)"; e.target.style.boxShadow = "0 0 0 3px rgba(99,102,241,0.1)"; }}
+                onBlur={e => { e.target.style.background = "var(--field-bg)"; e.target.style.borderColor = "var(--border-field)"; e.target.style.boxShadow = "none"; }}
               />
             </div>
 
             <button type="submit" disabled={loading}
               style={{
                 width: "100%", padding: 12, borderRadius: 10, border: "none",
-                background: loading ? "rgba(99,102,241,0.5)" : "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                background: loading ? "rgba(99,102,241,0.5)" : "var(--color-primary)",
                 color: "#fff", fontWeight: 700, fontSize: 13, marginTop: 8,
                 cursor: loading ? "not-allowed" : "pointer",
                 boxShadow: "0 8px 24px rgba(99,102,241,0.3)",

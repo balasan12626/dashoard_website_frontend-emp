@@ -1,4 +1,4 @@
-﻿import { getAccessToken, setAccessToken, refreshAccessTokenApi } from './authApi';
+import { getAccessToken, setAccessToken, refreshAccessTokenApi } from './authApi';
 
 let isRefreshing = false;
 let pendingQueue = [];

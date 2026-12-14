@@ -1,8 +1,9 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { submitUnlockRequest } from "../services/adminApi";
 import { APP_CONFIG } from "../config";
+import BrandMark from "./BrandMark";
 
 function MailIcon() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>;
@@ -30,9 +31,6 @@ function AlertCircleIcon() {
 }
 function ChevronRightIcon() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>;
-}
-function BriefcaseIcon() {
-  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="1" y1="12" x2="23" y2="12"/></svg>;
 }
 
 const getFriendlyErrorMessage = (err) => {
@@ -65,15 +63,15 @@ export default function Login() {
   const [unlockSent, setUnlockSent] = useState(false);
   const [shakeError, setShakeError] = useState(false);
 
-  const { currentUser, login, resetPassword } = useAuth();
+  const { currentUser, hasMpin, login, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    if (currentUser) {
-      navigate("/tickets");
+    if (currentUser && hasMpin) {
+      navigate("/my-dashboard");
     }
-  }, [currentUser, navigate]);
+  }, [currentUser, hasMpin, navigate]);
 
   useEffect(() => {
     const stored = localStorage.getItem("forgotCooldown");
@@ -206,8 +204,8 @@ export default function Login() {
     width: "100%",
     padding: "12px 14px",
     borderRadius: "var(--rounded-md, 10px)",
-    background: "var(--border-color)",
-    border: "1px solid transparent",
+    background: "var(--field-bg)",
+    border: "1px solid var(--border-field)",
     color: "var(--text-primary)",
     fontSize: "14px",
     outline: "none",
@@ -218,14 +216,14 @@ export default function Login() {
   };
 
   const inputFocus = (e) => {
-    e.target.style.background = "rgba(255,255,255,0.08)";
+    e.target.style.background = "var(--field-bg)";
     e.target.style.borderColor = "var(--color-primary)";
     e.target.style.boxShadow = "0 0 0 3px rgba(79, 70, 229, 0.15)";
   };
 
   const inputBlur = (e) => {
-    e.target.style.background = "var(--border-color)";
-    e.target.style.borderColor = "transparent";
+    e.target.style.background = "var(--field-bg)";
+    e.target.style.borderColor = "var(--border-field)";
     e.target.style.boxShadow = "none";
   };
 
@@ -264,29 +262,21 @@ export default function Login() {
         background: "var(--bg-card)",
         borderRadius: "20px",
         boxShadow: "0 20px 60px rgba(0,0,0,0.12), 0 8px 20px rgba(0,0,0,0.06)",
-        border: "1px solid rgba(255,255,255,0.08)",
+        border: "1px solid var(--border-color)",
         backdropFilter: "blur(20px)",
         position: "relative", zIndex: 1,
       }}>
         <div style={{ textAlign: "center", marginBottom: "32px" }}>
-          <div style={{
-            width: "56px", height: "56px",
-            borderRadius: "16px",
-            background: "linear-gradient(135deg, var(--color-primary) 0%, #4338CA 100%)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            color: "#fff", margin: "0 auto 12px",
-          }}>
-            <BriefcaseIcon />
+          <div style={{ display: "inline-flex", textAlign: "left" }}>
+            <BrandMark size="lg" tagline="Employee Portal" />
           </div>
-          <div style={{ fontSize: "22px", fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--text-primary)" }}>Bluspring</div>
-          <div style={{ fontSize: "13px", color: "var(--text-secondary)", marginTop: "2px" }}>Employee Portal</div>
         </div>
 
         {!showForgot ? (
           <div>
             <div style={{ marginBottom: "28px", textAlign: "center" }}>
-              <h2 style={{ fontSize: "24px", fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--text-primary)", margin: 0 }}>Welcome Back</h2>
-              <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: "6px" }}>Sign in to your account to continue</p>
+              <h2 style={{ fontSize: "24px", fontWeight: 800, fontFamily: "var(--font-heading)", color: "var(--text-primary)", margin: 0 }}>Employee Login</h2>
+              <p style={{ fontSize: "14px", color: "var(--text-secondary)", marginTop: "6px" }}>Sign in to the employee portal to continue</p>
             </div>
 
             {error && (
@@ -324,7 +314,7 @@ export default function Login() {
                 background: "rgba(79,70,229,0.08)", border: "1px solid rgba(79,70,229,0.2)",
                 borderRadius: "12px", padding: "14px", marginBottom: "16px", fontSize: "13px", lineHeight: 1.5,
               }}>
-                <div style={{ fontWeight: 700, color: "var(--color-primary)", marginBottom: "6px", display: "flex", alignItems: "center", gap: "8px" }}>
+                <div style={{ fontWeight: 700, color: "var(--text-link)", marginBottom: "6px", display: "flex", alignItems: "center", gap: "8px" }}>
                   <AlertCircleIcon /> Request Emergency Unlock
                 </div>
                 <p style={{ color: "var(--text-secondary)", margin: "0 0 8px", fontSize: "12px" }}>
@@ -337,7 +327,7 @@ export default function Login() {
                   rows={2}
                   style={{
                     width: "100%", padding: "8px 10px", borderRadius: "8px", border: "1px solid var(--border-color)",
-                    background: "rgba(255,255,255,0.04)", color: "var(--text-primary)", fontSize: "12px", outline: "none",
+                    background: "var(--field-bg)", color: "var(--text-primary)", fontSize: "12px", outline: "none",
                     resize: "vertical", boxSizing: "border-box", fontFamily: "var(--font-body)",
                   }}
                 />
@@ -387,7 +377,7 @@ export default function Login() {
                   }}>PASSWORD</label>
                   <button type="button" onClick={() => setShowForgot(true)}
                     style={{
-                      background: "none", border: "none", color: "var(--color-primary)",
+                      background: "none", border: "none", color: "var(--text-link)",
                       fontSize: "12px", fontWeight: 600, cursor: "pointer", padding: 0,
                     }}
                   >Forgot?</button>
@@ -402,7 +392,7 @@ export default function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={handlePasswordKeyDown}
-                    placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                    placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
                     autoComplete="current-password"
                     style={{ ...inputBase, paddingLeft: "44px", paddingRight: "44px" }}
                     onFocus={inputFocus} onBlur={inputBlur}
@@ -418,7 +408,7 @@ export default function Login() {
                 </div>
                 {capsLockOn && (
                   <div style={{
-                    fontSize: "12px", color: "#F59E0B", marginTop: "6px",
+                    fontSize: "12px", color: "var(--tone-warning)", marginTop: "6px",
                     display: "flex", alignItems: "center", gap: "6px",
                   }}>
                     <AlertTriangleIcon /> Caps Lock is on
@@ -430,7 +420,7 @@ export default function Login() {
                 <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
                   <input type="checkbox" checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    style={{ width: "16px", height: "16px", accentColor: "var(--color-primary)", cursor: "pointer" }}
+                    style={{ width: "16px", height: "16px", accentColor: "var(--color-primary)", color: "var(--text-primary)", cursor: "pointer" }}
                   />
                   <span style={{ fontSize: "13px", color: "var(--text-secondary)" }}>Remember me</span>
                 </label>
@@ -471,7 +461,7 @@ export default function Login() {
                 Need help signing in?<br/>Contact Administrator
               </p>
               <a href={`mailto:${APP_CONFIG.ADMIN_EMAIL}`} style={{
-                color: "var(--color-primary)", textDecoration: "none", fontWeight: 700,
+                color: "var(--text-link)", textDecoration: "none", fontWeight: 700,
                 display: "inline-flex", alignItems: "center", gap: "6px",
               }}>
                 <MailIcon /> {APP_CONFIG.ADMIN_EMAIL}
@@ -483,7 +473,7 @@ export default function Login() {
             }}>
               Don't have an account?{" "}
               <Link to="/register" style={{
-                color: "var(--color-primary)", textDecoration: "none", fontWeight: 700,
+                color: "var(--text-link)", textDecoration: "none", fontWeight: 700,
               }}>Create one</Link>
             </div>
           </div>
@@ -553,7 +543,7 @@ export default function Login() {
                     fontWeight: 600, fontSize: "13px", cursor: "pointer",
                     transition: "all 200ms ease", fontFamily: "var(--font-body)",
                   }}
-                  onMouseEnter={(e) => e.target.style.background = "var(--border-color)"}
+                  onMouseEnter={(e) => e.target.style.background = "var(--hover-bg)"}
                   onMouseLeave={(e) => e.target.style.background = "transparent"}
                 >Back</button>
                 <button type="submit" disabled={forgotLoading || cooldownRemaining > 0}

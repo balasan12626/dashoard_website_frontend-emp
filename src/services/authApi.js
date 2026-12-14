@@ -1,4 +1,4 @@
-﻿let accessToken = null;
+let accessToken = null;
 
 export function setAccessToken(token) {
   accessToken = token;
@@ -23,9 +23,19 @@ function getAuthHeaders() {
 }
 
 async function request(url, options = {}) {
-  const config = { headers: getAuthHeaders(), ...options };
+  const { _retried, ...fetchOptions } = options;
+  const config = { headers: getAuthHeaders(), ...fetchOptions };
   const res = await fetch(url, config);
   const json = await res.json();
+  if (res.status === 401 && json?.message !== 'Invalid MPIN' && !_retried) {
+    try {
+      const refreshed = await refreshAccessTokenApi();
+      if (refreshed?.data?.accessToken) {
+        setAccessToken(refreshed.data.accessToken);
+        return request(url, { ...fetchOptions, _retried: true });
+      }
+    } catch {}
+  }
   if (!res.ok) {
     const err = new Error(json.message || 'Request failed');
     err.status = res.status;
@@ -84,12 +94,16 @@ export async function logoutApi() {
   return json;
 }
 
-export async function refreshAccessTokenApi(signal) {
-  const res = await fetch(AUTH_BASE + '/refresh-token', {
+// Refresh tokens are single-use (rotated on every refresh, and reuse revokes ALL sessions).
+// Concurrent callers (StrictMode double effects, several 401s at once) must share ONE request,
+// otherwise the second call presents the already-rotated token and the user is logged out.
+let refreshInFlight = null;
+
+async function doRefresh() {
+  const res = await fetch(`${AUTH_BASE}/refresh-token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
-    signal,
   });
   const json = await res.json();
   if (!res.ok) {
@@ -99,6 +113,19 @@ export async function refreshAccessTokenApi(signal) {
     throw err;
   }
   return json;
+}
+
+export function refreshAccessTokenApi(signal) {
+  if (!refreshInFlight) {
+    refreshInFlight = doRefresh().finally(() => { refreshInFlight = null; });
+  }
+  if (!signal) return refreshInFlight;
+  // A caller's timeout/abort only stops that caller waiting; the shared request keeps going.
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+    refreshInFlight.then(resolve, reject);
+  });
 }
 
 export async function forgotPasswordApi(email) {

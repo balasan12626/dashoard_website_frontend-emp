@@ -1,4 +1,4 @@
-﻿import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import {
   loginApi,
   registerApi,
@@ -16,7 +16,8 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-const MPIN_TIMEOUT_MS = 10 * 60 * 1000;
+const MPIN_TIMEOUT_MS = 25 * 60 * 1000;
+const SESSION_TIMEOUT_MS = 45 * 60 * 1000;
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
@@ -24,7 +25,9 @@ export function AuthProvider({ children }) {
   const [error, setError] = useState(null);
   const [hasMpin, setHasMpin] = useState(false);
   const lastActivityRef = useRef(Date.now());
+  const sessionStartedAtRef = useRef(Number(sessionStorage.getItem('sessionStartedAt')) || 0);
   const refreshIntervalRef = useRef(null);
+  const logoutRef = useRef(null);
   const mpinLastVerifiedAt = useRef(0);
   const [showMpinPopup, setShowMpinPopup] = useState(false);
   const [pendingMpinAction, setPendingMpinAction] = useState(null);
@@ -64,7 +67,17 @@ export function AuthProvider({ children }) {
       }
       try {
         const tokenData = JSON.parse(atob(getAccessToken().split('.')[1]));
+        if (!tokenData.sessionExpiresAt || tokenData.sessionExpiresAt * 1000 <= Date.now()) throw new Error('Session expired');
         const storedUser = JSON.parse(localStorage.getItem('authUser') || 'null');
+        // The refresh cookie is shared by every app on this API host (e.g. admin :5173 and
+        // employee :5174 locally). Only restore the session if it belongs to the user this
+        // app logged in; never show one user's saved profile on another user's token.
+        if (!storedUser || storedUser.id !== tokenData.sub) {
+          clearAccessToken();
+          localStorage.removeItem('authUser');
+          if (mounted) setLoading(false);
+          return;
+        }
         const user = {
           id: tokenData.sub,
           userType: tokenData.userType,
@@ -77,6 +90,10 @@ export function AuthProvider({ children }) {
           role_name: storedUser?.role_name || null,
         };
         if (mounted) {
+          const issuedAt = Number(tokenData.iat) * 1000;
+          sessionStartedAtRef.current = issuedAt || sessionStartedAtRef.current || Date.now();
+          sessionStorage.setItem('sessionStartedAt', String(sessionStartedAtRef.current));
+          mpinLastVerifiedAt.current = Number(localStorage.getItem(`mpinVerifiedAt:${user.id}`)) || issuedAt || 0;
           setCurrentUser(user);
           setHasMpin(!!storedUser?.hasMpin);
           setLoading(false);
@@ -124,11 +141,11 @@ export function AuthProvider({ children }) {
     window.addEventListener("scroll", handleActivity);
     window.addEventListener("touchstart", handleActivity);
     const inactivityInterval = setInterval(() => {
-      if (Date.now() - lastActivityRef.current >= 10 * 60 * 1000) {
+      if (Date.now() - sessionStartedAtRef.current >= SESSION_TIMEOUT_MS) {
         clearInterval(inactivityInterval);
         localStorage.removeItem("rememberedEmail");
         sessionStorage.clear();
-        logout().then(() => {
+        logoutRef.current?.().then(() => {
           window.location.href = "/login?reason=timeout";
         }).catch(() => {
           window.location.href = "/login?reason=timeout";
@@ -147,24 +164,45 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!currentUser || !hasMpin) return;
-    const mpinTimer = setInterval(() => {
+    // Check right away and then every minute so MPIN is requested every 25 minutes.
+    const checkMpin = () => {
       if (Date.now() - mpinLastVerifiedAt.current >= MPIN_TIMEOUT_MS) {
         setShowMpinPopup(true);
       }
-    }, 60000);
+    };
+    checkMpin();
+    const mpinTimer = setInterval(checkMpin, 60000);
     return () => clearInterval(mpinTimer);
   }, [currentUser, hasMpin]);
+
+  // Single place that turns a login API response into the in-app session.
+  // Route guards read userType/roleId, the API returns user_type/role_id — normalise both.
+  const establishSession = useCallback((data) => {
+    const { user, accessToken: token, hasMpin: mpin } = data;
+    const sessionUser = {
+      ...user,
+      userType: user.userType ?? user.user_type,
+      roleId: user.roleId ?? user.role_id,
+    };
+    const now = Date.now();
+    sessionStartedAtRef.current = now;
+    sessionStorage.setItem('sessionStartedAt', String(now));
+    mpinLastVerifiedAt.current = now;
+    sessionStorage.setItem('mpinVerifiedAt', String(now));
+    localStorage.setItem(`mpinVerifiedAt:${sessionUser.id}`, String(now));
+    setAccessToken(token);
+    localStorage.setItem('authUser', JSON.stringify({ ...sessionUser, hasMpin: mpin }));
+    setCurrentUser(sessionUser);
+    setHasMpin(!!mpin);
+    return sessionUser;
+  }, []);
 
   const login = async (email, password) => {
     setError(null);
     setLoading(true);
     try {
       const json = await loginApi(email, password);
-      const { user, accessToken: token, hasMpin: mpin } = json.data;
-      setAccessToken(token);
-      localStorage.setItem('authUser', JSON.stringify({ ...user, hasMpin: mpin }));
-      setCurrentUser(user);
-      setHasMpin(!!mpin);
+      establishSession(json.data);
       setLoading(false);
       return json;
     } catch (err) {
@@ -185,10 +223,16 @@ export function AuthProvider({ children }) {
     } finally {
       setCurrentUser(null);
       setHasMpin(false);
+      mpinLastVerifiedAt.current = 0;
+      sessionStorage.removeItem('mpinVerifiedAt');
+      sessionStorage.removeItem('sessionStartedAt');
+      if (currentUser?.id) localStorage.removeItem(`mpinVerifiedAt:${currentUser.id}`);
       clearAccessToken();
       localStorage.removeItem('authUser');
     }
   };
+
+  logoutRef.current = logout;
 
   const resetPassword = async (email) => {
     return forgotPasswordApi(email);
@@ -204,12 +248,15 @@ export function AuthProvider({ children }) {
   }, [hasMpin]);
 
   const onMpinVerified = useCallback(() => {
-    mpinLastVerifiedAt.current = Date.now();
+    const now = Date.now();
+    mpinLastVerifiedAt.current = now;
+    sessionStorage.setItem('mpinVerifiedAt', String(now));
+    localStorage.setItem(`mpinVerifiedAt:${currentUser?.id}`, String(now));
     setShowMpinPopup(false);
     const action = pendingMpinAction;
     setPendingMpinAction(null);
     if (action) action();
-  }, [pendingMpinAction]);
+  }, [pendingMpinAction, currentUser?.id]);
 
   const profile = currentUser ? {
     uid: currentUser.id,
@@ -227,6 +274,7 @@ export function AuthProvider({ children }) {
     loading,
     error,
     login,
+    establishSession,
     register,
     logout,
     resetPassword,
@@ -245,3 +293,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
+

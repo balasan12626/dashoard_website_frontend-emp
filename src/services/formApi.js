@@ -27,8 +27,8 @@ export async function unassignForm(formId, userId) {
   return request(ASSIGN_BASE + '/' + formId + '/assignments/' + userId, { method: 'DELETE' });
 }
 
-export async function reviewSubmission(submissionId, status, reviewRemarks) {
-  return request(FORM_BASE + '/submissions/' + submissionId + '/review', {
+export async function reviewSubmission(formId, submissionId, status, reviewRemarks) {
+  return request(FORM_BASE + '/forms/' + formId + '/submissions/' + submissionId + '/review', {
     method: 'PATCH',
     body: JSON.stringify({ status, reviewRemarks: reviewRemarks || null }),
   });
@@ -40,5 +40,5 @@ export async function listUsersForAssign(search = '') {
   params.set('userType', 'employee');
   params.set('status', 'active');
   params.set('limit', '50');
-  return request(BASE + '/users?' + params.toString());
+  return request(BASE + '/users/search?' + params.toString());
 }

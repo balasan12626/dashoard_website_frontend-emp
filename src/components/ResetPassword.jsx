@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { resetPasswordApi } from "../services/authApi";
 
@@ -50,7 +50,7 @@ export default function ResetPassword() {
   return (
     <div style={{
       display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center",
-      background: "linear-gradient(135deg, #050816 0%, #0B1020 100%)",
+      background: "var(--bg-page)",
       fontFamily: "'Outfit', sans-serif", padding: "20px"
     }}>
       <div style={{ width: "100%", maxWidth: 420, animation: "slideIn 0.4s ease-out" }}>
@@ -62,14 +62,14 @@ export default function ResetPassword() {
         {error && (
           <div style={{
             background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.3)",
-            color: "#fca5a5", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
+            color: "var(--tone-danger)", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
             display: "flex", alignItems: "flex-start", gap: 10
-          }}><span>âš ï¸</span><span>{error}</span></div>
+          }}><span aria-hidden="true" style={{ display: "inline-flex", marginTop: 2 }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: "1em", height: "1em" }}><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span>{error}</span></div>
         )}
         {message && (
           <div style={{
             background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.3)",
-            color: "#6ee7b7", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
+            color: "var(--tone-success)", padding: 14, borderRadius: 10, fontSize: 13, marginBottom: 20,
             display: "flex", alignItems: "flex-start", gap: 10
           }}><span><CheckIcon /></span><span>{message}</span></div>
         )}
@@ -83,8 +83,8 @@ export default function ResetPassword() {
               placeholder="you@company.com"
               style={{
                 width: "100%", padding: "11px 13px", borderRadius: 8,
-                background: "var(--border-color)", border: "1px solid rgba(99, 102, 241, 0.3)",
-                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "#6366f1"
+                background: "var(--field-bg)", border: "1px solid var(--border-field)",
+                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "var(--color-primary)"
               }}
             />
           </div>
@@ -96,8 +96,8 @@ export default function ResetPassword() {
               placeholder="Token from email"
               style={{
                 width: "100%", padding: "11px 13px", borderRadius: 8,
-                background: "var(--border-color)", border: "1px solid rgba(99, 102, 241, 0.3)",
-                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "#6366f1"
+                background: "var(--field-bg)", border: "1px solid var(--border-field)",
+                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "var(--color-primary)"
               }}
             />
           </div>
@@ -109,8 +109,8 @@ export default function ResetPassword() {
               placeholder="••••••••"
               style={{
                 width: "100%", padding: "11px 13px", borderRadius: 8,
-                background: "var(--border-color)", border: "1px solid rgba(99, 102, 241, 0.3)",
-                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "#6366f1"
+                background: "var(--field-bg)", border: "1px solid var(--border-field)",
+                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "var(--color-primary)"
               }}
             />
           </div>
@@ -122,8 +122,8 @@ export default function ResetPassword() {
               placeholder="••••••••"
               style={{
                 width: "100%", padding: "11px 13px", borderRadius: 8,
-                background: "var(--border-color)", border: "1px solid rgba(99, 102, 241, 0.3)",
-                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "#6366f1"
+                background: "var(--field-bg)", border: "1px solid var(--border-field)",
+                color: "var(--text-primary)", fontSize: 13, outline: "none", boxSizing: "border-box", caretColor: "var(--color-primary)"
               }}
             />
           </div>
@@ -131,7 +131,7 @@ export default function ResetPassword() {
             type="submit" disabled={loading}
             style={{
               width: "100%", padding: 12, borderRadius: 8,
-              background: loading ? "rgba(99, 102, 241, 0.5)" : "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+              background: loading ? "rgba(99, 102, 241, 0.5)" : "var(--color-primary)",
               border: "none", color: "#ffffff", fontWeight: 700, fontSize: 13,
               cursor: loading ? "not-allowed" : "pointer", marginTop: 10,
               boxShadow: "0 8px 24px rgba(99, 102, 241, 0.25)", textTransform: "uppercase", letterSpacing: 0.5
@@ -144,15 +144,15 @@ export default function ResetPassword() {
         <div style={{ marginTop: 20, textAlign: "center" }}>
           <button
             onClick={() => navigate("/login")}
-            style={{ background: "none", border: "none", color: "#6366f1", fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}
+            style={{ background: "none", border: "none", color: "var(--text-link)", fontSize: 13, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}
           >
-            â† Back to Login
+            ← Back to Login
           </button>
         </div>
       </div>
       <style>{`
         @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        input::placeholder { color: rgba(255, 255, 255, 0.4); }
+        input::placeholder { color: var(--text-placeholder); }
       `}</style>
     </div>
   );
