@@ -39,9 +39,12 @@ export default function TicketList() {
     finally { setLoading(false); }
   }, [filters]);
 
+  // /tickets/stats is admin-only; employees would only ever get a 403 here.
+  const canSeeStats = currentUser?.userType !== 'employee';
   const loadStats = useCallback(async () => {
+    if (!canSeeStats) return;
     try { const json = await getTicketStats(); setStats(json.data); } catch {}
-  }, []);
+  }, [canSeeStats]);
 
   useEffect(() => { loadTickets(); }, [loadTickets]);
   useEffect(() => { loadStats(); }, [loadStats]);

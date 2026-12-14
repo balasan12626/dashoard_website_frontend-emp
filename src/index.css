@@ -148,6 +148,19 @@
   --tone-neutral-bg: rgba(148, 163, 184, 0.15);
 }
 
+
+/* Browser autofill (saved passwords) keeps the field's own colours so the value stays readable
+   in both themes. The long transition stops Chrome painting its own background. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary);
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+
 body {
   margin: 0;
   /* bootstrap.min.css sets body colours; keep them on the theme tokens */

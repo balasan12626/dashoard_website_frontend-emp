@@ -219,7 +219,8 @@ export default function Register() {
           <div>
             <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "5px" }}>FULL NAME</label>
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe"
-              style={{ ...inputBase, paddingLeft: "36px" }}
+              name="name" autoComplete="name" aria-label="Full name"
+              style={inputBase}
               onFocus={inputFocus} onBlur={inputBlur}
             />
           </div>
@@ -227,7 +228,8 @@ export default function Register() {
           <div>
             <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "5px" }}>EMAIL ADDRESS</label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
-              style={{ ...inputBase, paddingLeft: "36px" }}
+              name="email" autoComplete="email" aria-label="Email address"
+              style={inputBase}
               onFocus={inputFocus} onBlur={inputBlur}
             />
           </div>
@@ -235,7 +237,8 @@ export default function Register() {
           <div>
             <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "5px" }}>USERNAME</label>
             <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="johndoe"
-              style={{ ...inputBase, paddingLeft: "36px" }}
+              name="new-username" autoComplete="off" aria-label="Username"
+              style={inputBase}
               onFocus={inputFocus} onBlur={inputBlur}
             />
           </div>
@@ -244,12 +247,13 @@ export default function Register() {
             <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "5px" }}>PASSWORD</label>
             <div style={{ position: "relative" }}>
               <input type={showPassword ? "text" : "password"} value={password}
+                name="new-password" autoComplete="new-password" aria-label="Password"
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
                 style={{ ...inputBase, paddingRight: "36px" }}
                 onFocus={inputFocus} onBlur={inputBlur}
               />
-              <button type="button" onClick={() => setShowPassword(!showPassword)}
+              <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}
                 style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", padding: "4px", display: "flex" }}>
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
@@ -292,12 +296,13 @@ export default function Register() {
             <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "5px" }}>CONFIRM PASSWORD</label>
             <div style={{ position: "relative" }}>
               <input type={showConfirm ? "text" : "password"} value={confirmPassword}
+                name="confirm-password" autoComplete="new-password" aria-label="Confirm password"
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder={"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"}
                 style={{ ...inputBase, paddingRight: "36px", borderColor: confirmPassword ? (passwordsMatch ? "var(--color-tertiary)" : "var(--color-danger)") : "transparent" }}
                 onFocus={inputFocus} onBlur={inputBlur}
               />
-              <button type="button" onClick={() => setShowConfirm(!showConfirm)}
+              <button type="button" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Hide password" : "Show password"}
                 style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", padding: "4px", display: "flex" }}>
                 {showConfirm ? <EyeOffIcon /> : <EyeIcon />}
               </button>
